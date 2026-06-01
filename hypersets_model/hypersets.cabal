@@ -1,0 +1,55 @@
+cabal-version:       2.4
+name:                hypersets
+version:             0.1.0.0
+build-type:          Simple
+synopsis:            A Haskell Library for Non-Well-Founded Set Theory: Implementation of a Basic Computational Pipeline
+description:
+    A library for representing and manipulating non-well-founded sets
+    (hypersets) through their equivalent representations as flat systems
+    of equations, labeled directed graphs, and hereditarily finite sets
+    with circular structure.
+    
+    The library is based on the Anti-Foundation Axiom (AFA), under which
+    every system of equations admits a unique solution and every set can
+    be represented as an accessible pointed graph.
+    
+    It also provides graph decoration algorithms for reconstructing sets
+    from graph representations.
+    
+    Documentation and source code:
+    https://github.com/rocio-perez-sbarato/Hypersets-Library
+license:             MIT
+author:              Rocío Perez Sbarato
+maintainer:          rocio.perez.sbarato@mi.unc.edu.ar
+category:            Logic, Math
+
+library
+  exposed-modules:     
+      Hyperset.Decorator
+    , Hyperset.DenoteSystem
+    , Hyperset.DotExport
+    , Hyperset.Examples
+    , Hyperset.SetToGraph
+    , Hyperset.Types
+    , Hyperset.Pretty
+    , Hyperset.Operations
+    , Hyperset.Vertex 
+    , Hyperset.Equation
+    , Hyperset.DotToImage
+  hs-source-dirs:      src
+  default-language:    Haskell2010
+  build-depends:       base >=4.14 && <5
+                        , array
+                        , containers
+                        , directory
+                        , process
+
+executable hypersets
+  main-is:             Main.hs
+  hs-source-dirs:      app
+  build-depends:       base >=4.14 && <5
+                      , hypersets
+                      , array
+                      , containers
+                      , directory
+  default-language:    Haskell2010
