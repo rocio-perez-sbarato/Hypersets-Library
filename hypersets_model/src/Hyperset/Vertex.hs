@@ -25,7 +25,18 @@ uniq (x:xs)
     | x `elem` xs = uniq xs
     | otherwise   = x : uniq xs
 
--- | Iterates over 'RefHFS' and selects every 'ID', excluding repetitions due to 'ID' cycles and cross-references
+-- | Counts the number of distinct vertices appearing in a 'RefHFS'.
+--
+--   Traversal avoids counting the same vertex more than once, even in
+--   the presence of cycles or cross-references.
+
+--   Examples:
+--
+--   > countVertices (RefS 0 [RefU ("a",1), RefU ("b",2)])
+--   > 3
+--
+--   > countVertices (RefS 0 [RefU ("a",1), RefU ("a",1)])
+--   > 2
 countVertices :: RefHFS t -> Int
 countVertices refhfs = Set.size (collectVertices refhfs Set.empty)
     where
@@ -36,7 +47,17 @@ countVertices refhfs = Set.size (collectVertices refhfs Set.empty)
             | v `Set.member` seen = seen
             | otherwise           = foldr collectVertices (Set.insert v seen) children
 
--- | Assigns vertices to variables and expressions
+-- | Assigns a unique vertex identifier to every variable and atomic
+--   expression appearing in a system.
+--
+--   Variables are numbered first, preserving their order in the system.
+--   Then, identifiers are assigned to atomic expressions ('Expr') that
+--   are not already variables.
+
+--   Example:
+--   > exampleSystem = [Equation "a*" (SetOf [Expr "a", Ref "a*"])]
+--   > buildVertexMap exampleSystem
+--   > [("a*",0), ("a",1)] 
 buildVertexMap :: System String -> [(String, Vertex)]
 buildVertexMap system =
     let 
@@ -48,8 +69,19 @@ buildVertexMap system =
         exprMap = zip elementNames [length varMap ..]
     in varMap ++ exprMap
 
--- | Extracts all 'Expr' from a system. This constructors behave like constants in the system of equations
--- and are not variables as such. That's why it is necesary to inspect each equation to find them
+-- | Extracts all atomic expressions ('Expr') appearing in a system.
+--
+--   These elements behave as urelements: they may appear inside set
+--   expressions but are not variables defined by equations. Therefore,
+--   every equation must be traversed recursively to collect them.
+--
+--   Duplicate occurrences are removed.
+
+--   Example:
+--
+--   > exampleSystem = [Equation "a*" (SetOf [Expr "a", Ref "a*"])]
+--   > getSetExprElements exampleSystem
+--   > ["a"]
 getSetExprElements :: System String -> [String]
 getSetExprElements system = uniq . concatMap extractFromEquation $ system
     where
@@ -59,7 +91,6 @@ getSetExprElements system = uniq . concatMap extractFromEquation $ system
         extractFromSetExpr (SetOf exprs) = concatMap extractFromSetExpr exprs
 
 -- | Looks up 'a' in a list of tuples. 
--- 
 -- Its intended use involves receiving a variable and returning its associated number in the varMap.
 lookupList :: (Eq a, Show a) => a -> [(a, b)] -> b
 lookupList k [] = error $ "No se encontró la clave: " ++ show k

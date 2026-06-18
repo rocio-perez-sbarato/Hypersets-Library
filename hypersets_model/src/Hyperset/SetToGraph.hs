@@ -16,7 +16,11 @@ import Hyperset.Vertex ( countVertices )
 import Data.Array ( listArray )
 import Data.List (nub)
 
--- | Constructs the 'LabGraph', taking a 'Labeling' as a parameter
+-- | Constructs the 'LabGraph', taking a 'Labeling' as a parameter. 
+-- Labelings can be defined arbitrarily. However, if the goal is to make
+-- the membership structure of a set explicit, it is recommended to use
+-- a labeling that associates each vertex with the corresponding set it
+-- represents. In the Example Module you can find different kinds of labelings.
 setToLabGraph :: RefHFS t -> Labeling Label -> LabGraph Label
 setToLabGraph refhfs labeling =
     let g = setToGraph refhfs
@@ -28,6 +32,17 @@ setToLabGraph refhfs labeling =
 -- Vertices correspond to the elements of the transitive closure of the
 -- input set (including atoms), and edges encode the inverse membership
 -- relation. The root vertex represents the original set.
+
+--   Example:
+--
+--   > exampleSystem =
+--   >   [ Equation "a*" (SetOf [Expr "a", Ref "a*"]) ]
+--   >
+--   > refHFS = denoteSystem exampleSystem "a*"
+--   > -- RefS 0 [RefU ("a",1), RefU ("a*",0)]
+--   >
+--   > setToGraph refHFS
+--   > array (0,1) [(0,[1,0]), (1,[])]
 setToGraph :: RefHFS t -> Graph
 setToGraph refhfs =
     let n = countVertices refhfs

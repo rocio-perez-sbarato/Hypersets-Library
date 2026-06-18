@@ -28,6 +28,36 @@ computeDecorations (LabGraph gr label) =
 --      * If v has already been visited in the decoration of itself, then we are in a loop and we cut it by stating d(v)
 -- 
 --  Note that nodes corresponding to atoms are labeled with an urlement
+
+-- Example:
+--
+--   Consider the system:
+--
+--   > exampleSystem =
+--   >   [ Equation "a*" (SetOf [Expr "a", Ref "a*"]) ]
+--   >
+--   > refHFS = denoteSystem exampleSystem "a*"
+--   > -- RefS 0 [RefU ("a",1), RefU ("a*",0)]
+--   >
+--   > graph = setToGraph refHFS
+--   > -- array (0,1) [(0,[1,0]), (1,[])]
+--   >
+--   > exampleSystemLabeling :: Labeling String
+--   > exampleSystemLabeling 0 = S [U "a", U "a*"]
+--   > exampleSystemLabeling 1 = U "a"
+--
+--   Then:
+--
+--   > decorate graph exampleSystem [] 0
+--   > S [U "a", U "a*", U "d(0)"]
+--
+--   Explanation:
+--
+--   * Vertex 0 corresponds to "a*" and has a self-loop, so it appears
+--     again during recursion; this is cut as U "d(0)".
+--   * Vertex 1 is a leaf (atom "a"), so its decoration is simply U "a".
+--   * The final result combines the label of 0 with the decorations of
+--     its children.
 decorate :: Graph -> Labeling String -> [Vertex] -> Vertex -> HFS String
 decorate gr label visited v
     | v `elem` visited = U ("d(" ++ show v ++ ")")
@@ -44,6 +74,41 @@ computeDecorationsShort (LabGraph gr label) = listArray (bounds gr)
     [decorateShort gr label [] v | v <- indices gr]
 
 -- | Simplified decoration of a vertex. Each decoration its just a string, such as d(v)
+
+-- Example:
+--
+--   Consider the same system:
+--
+--   > exampleSystem =
+--   >   [ Equation "a*" (SetOf [Expr "a", Ref "a*"]) ]
+--   >
+--   > refHFS = denoteSystem exampleSystem "a*"
+--   > -- RefS 0 [RefU ("a",1), RefU ("a*",0)]
+--   >
+--   > graph = setToGraph refHFS
+--   > -- array (0,1) [(0,[1,0]), (1,[])]
+--   >
+--   > exampleSystemLabeling :: Labeling String
+--   > exampleSystemLabeling 0 = S [U "a", U "a*"]
+--   > exampleSystemLabeling 1 = U "a"
+--
+--   Then:
+--
+--   > decorateShort graph exampleSystemLabeling [] 0
+--   > S [U "a", U "a*", U "d(0)", U "d(1)"]
+--
+--   Explanation:
+--
+--   * Vertex 0 corresponds to "a*" and is visited first; its children
+--     are not recursively expanded, but immediately replaced by
+--     symbolic decorations d(v).
+--
+--   * Vertex 1 corresponds to the atom "a", which has no children, so
+--     it contributes directly as U "a".
+--
+--   * Unlike 'decorate', no deep traversal occurs: each child is
+--     represented only by its immediate symbolic form d(v), avoiding
+--     recursive expansion entirely.
 decorateShort :: Graph -> Labeling String -> [Vertex] -> Vertex -> HFS String
 decorateShort gr label visited v
     | v `elem` visited = U ("d(" ++ show v ++ ")")

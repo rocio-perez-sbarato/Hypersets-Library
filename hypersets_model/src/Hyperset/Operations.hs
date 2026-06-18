@@ -12,11 +12,28 @@ module Hyperset.Operations where
 import Hyperset.Types ( HFS(..), RefHFS(..) ) 
 
 
--- | Recursively computes the union of 'HFS' sets.
---   Unlike standard set-theoretic union, urelements are permitted. 
-
+-- | Recursively computes the union of two 'HFS' values.
+--   Unlike the classical union operation on pure sets, 
+--   this version operates on 'HFS' values, which may contain urelements.
+--
 --   Case 'U': collect the values of the form @U x@ into a list to build a set.
 --   Case 'S': concatenate the lists corresponding to the component sets.
+
+--   Examples:
+--
+--   > unionHFS (U "a") (U "b")
+--   > S [U "a", U "b"]
+--
+--   > unionHFS (S [U "a"]) (U "b")
+--   > S [U "a", U "b"]
+--
+--   > unionHFS (S [U "a"]) (S [U "b", U "c"])
+--   > S [U "a", U "b", U "c"]
+--
+--   Duplicate elements are removed by 'unionList':
+--
+--   > unionHFS (S [U "a"]) (S [U "a", U "b"])
+--   > S [U "a", U "b"]
 unionHFS :: Eq t => HFS t -> HFS t -> HFS t
 unionHFS (S xs) (S ys) = S (unionList xs ys)
 unionHFS (S xs) y      = S (unionList xs [y]) 

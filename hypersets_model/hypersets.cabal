@@ -16,8 +16,7 @@ description:
     It also provides graph decoration algorithms for reconstructing sets
     from graph representations.
     
-    Documentation and source code:
-    https://github.com/rocio-perez-sbarato/Hypersets-Library
+    Documentation and source code: https://github.com/rocio-perez-sbarato/Hypersets-Library
 license:             MIT
 author:              Rocío Perez Sbarato
 maintainer:          rocio.perez.sbarato@mi.unc.edu.ar

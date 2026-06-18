@@ -13,8 +13,17 @@ module Hyperset.Equation where
 import Hyperset.Types
     ( System, SetExpr, Equation(Equation), Variable ) 
 
--- | Builds the variable -> expression dictionary.
--- 
--- To put it simply, it compacts the equations in a list of tuples.
+-- | Builds a dictionary mapping each variable to its defining expression.
+--
+--   The system is transformed into an association list by extracting
+--   each equation (variable, expression pair).
+
+--   Example:
+--
+--   > exampleSystem =
+--   >   [ Equation "a*" (SetOf [Expr "a", Ref "a*"]) ]
+--   >
+--   > buildDict exampleSystem
+--   > [ ("a*", SetOf [Expr "a", Ref "a*"]) ]
 buildDict :: System t -> [(Variable, SetExpr t)]
 buildDict system = [(v, e) | Equation v e <- system]
