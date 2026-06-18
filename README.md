@@ -8,8 +8,7 @@ This library provides a framework for exploring non-well-founded sets (also know
 
 The implemented pipeline connects three equivalent representations of hypersets: flat systems of equations, labeled directed graphs, and hereditarily finite sets with circular structure. It also includes a graph decoration procedure for reconstructing sets from graph representations. 
 
-![Pipeline](images\general_utilities_types_functions.png)
-
+![Pipeline](images/general_utilities_types_functions.png)
 ---
 
 ## Mode of use 
